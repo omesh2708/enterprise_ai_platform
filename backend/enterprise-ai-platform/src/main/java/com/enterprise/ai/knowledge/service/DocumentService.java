@@ -140,7 +140,7 @@ public class DocumentService {
         Document saved = documentRepository.save(document);
 
         // Async processor runs after the upload transaction commits.
-        processingService.scheduleProcessing(saved.getId());
+        scheduleProcessing(saved.getId(),user.getEmail());
 
         return new DocumentResponse(
                 saved.getId(),
@@ -151,7 +151,9 @@ public class DocumentService {
                 saved.getIndexingStatus().name()
         );
     }
-
+    public void scheduleProcessing(UUID documentId, String email) {
+        processingService.processAsync(documentId,email);
+    }
     @Transactional(readOnly = true)
     public List<DocumentResponse> getDocuments(String email) {
 
@@ -304,7 +306,7 @@ public class DocumentService {
         documentRepository.save(document);
 
         // Schedule processing through the separate async service bean
-        processingService.scheduleProcessing(document.getId());
+        scheduleProcessing(document.getId(), user.getEmail());
     }
 
 }
